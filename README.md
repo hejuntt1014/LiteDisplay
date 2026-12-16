@@ -1,75 +1,45 @@
-# LiteDisplay 0.7.0
+# LiteDisplay
 
-[MCP 与 Skill](docs/mcp.md) · [English](README.en.md) · [LiteCUA 接入](docs/automation.md) · [SDK 与 IPC](docs/api.md) · [驱动管理](docs/driver.md) · [显示器兼容性](docs/litecua.md) · [0.6.1.0 验收](docs/release.md) · [签名前核对单](docs/signing.md) · [0.5.0 实测](docs/validation.md) · [复测步骤](docs/lab.md)
+[English](README.en.md) · [Rust SDK 与 IPC](docs/api.md) · [MCP 与 Skill](docs/mcp.md) · [LiteCUA 接入](docs/automation.md) · [驱动安装](docs/driver.md)
 
-Windows 10 2004+ / Windows 11 x64 的虚拟工作屏与按需采集 SDK。每份租约独占一块扩展屏，最多四块。最后一个所属文件句柄关闭时回收屏幕，未申请时不增加屏幕。工作屏与其他显示器共享当前用户的桌面、焦点和剪贴板。
+LiteDisplay 为 Windows 10 2004+ 和 Windows 11 x64 提供按需创建的虚拟扩展屏和画面采集。应用可以只读取发生变化的区域，也可以等待画面稳定后保存完整截图。
 
-**测试发行版。** 本地构建生成未签名 CAT。公开部署仍需要微软签名和物理机验证。请仅在授权的隔离 Windows 来宾中安装实验驱动。
+- **虚拟工作屏**　最多同时创建四块屏幕，分别设置分辨率和刷新率。应用释放屏幕或退出后，系统自动回收对应的屏幕。
+- **按需采集**　获取最新帧、局部截图或缩略图。截图和预览可以独立跟踪变化。
+- **现有显示器**　支持 DXGI 桌面复制的显示器可以直接采集，无需安装虚拟显示驱动。
 
-## 从源码运行
+虚拟屏与其他屏幕共享桌面、输入焦点和剪贴板。窗口摆放和输入控制由调用方负责。
 
-在 Windows x64 上安装 Rust MSVC 工具链、Visual Studio C++ Build Tools 和 Windows SDK。使用 PowerShell 7 运行以下命令。合成画面模式无需安装驱动。
+## 快速体验
 
-```powershell
+安装 Rust MSVC x64 工具链、Visual Studio C++ Build Tools 和 Windows SDK，在项目根目录用 PowerShell 7 运行以下命令。
+
+~~~powershell
 cargo build --release --locked
-cargo test --release --locked
-.\target\release\litedisplay.exe mcp --demo
-```
+.\target\release\litedisplay.exe demo .\target\demo.png
+~~~
 
-最后一条命令启动标准输入输出 MCP 服务，等待客户端请求。运行 `.\build.ps1` 可构建含实验驱动的完整包。仓库不提供已签名驱动。`-ReuseDriver` 需要另行准备与冻结清单匹配的驱动包。
+示例使用合成画面，无需安装驱动，也不会读取桌面。终端会显示变化区域，画面稳定后生成 `target\demo.png`。再次运行时请使用新的文件名。
 
-## 接入 AI 客户端
+## 创建虚拟屏
 
-解压后双击 Connect.cmd，选择 Codex、Claude Code、Cursor 或 Hermes。Demo 只用合成画面。命令行可用 .\connect.ps1 Codex -Demo 或 .\connect.ps1 Codex -SkillOnly。正式模式使用 .\connect.ps1 Codex。MCP 仅能捕获本连接创建的工作屏。应用版本 0.7.0，实验驱动版本 0.6.1.0。[配置、权限和卸载](docs/mcp.md)
+当前驱动尚未正式签名，仅供隔离测试机使用。按[驱动指南](docs/driver.md)安装后，在已登录且解锁的本地桌面运行以下命令。
 
-## 体验与安装
+~~~powershell
+.\target\release\litedisplay.exe modes
+.\target\release\litedisplay.exe virtual 1920x1080@60
+~~~
 
-在完整包或运行时包的解压目录里运行。以下命令不会申请虚拟屏或读取真实桌面。verify 校验随包清单，不能替代数字签名。
+第一条命令列出预设模式。第二条命令创建一块 1080p、60 Hz 的扩展屏，按回车释放。Windows 可能在屏幕增减时重新排列桌面，使用坐标前请重新读取[屏幕位置和 DPI](docs/litecua.md)。
 
-```powershell
-.\verify.ps1 -Demo
-.\litedisplay.exe --version
-.\litedisplay.exe status
-.\litedisplay.exe modes
-.\examples\client.ps1 -Demo -OutputPath synth.png
-```
+## 应用接入
 
-按[测试机指南](docs/driver.md)安装一次后，在已解锁的本地控制台用普通用户运行。第一条持有一块屏，回车释放。第二条在自己申请的工作屏上核对模式切换、截图版本、稳定检测和固定区域订阅。
-
-```powershell
-.\litedisplay.exe virtual 1920x1080@60
-.\examples\subscribe.ps1 -Lab
-```
-
-现有显示器可单独使用 DXGI，不要求安装 LiteDisplay 或其他虚拟显示驱动。用 screens 查看实际路径和工作区，用 list 查找 DXGI 输出，doctor 只尝试初始化复制接口。只在获得授权后使用 capture、diff 和 stable 获取对应屏幕的画面。
-
-## 接口选择
-支持按租约声明自定义模式。预热、窗口客户区跟踪、历史帧和画面健康提示均通过 Rust SDK 接入，见[候选版功能](docs/release.md)。
-
-
-| 场景 | 接口 |
+| 用途 | 接口 |
 |---|---|
-| 同一屏幕同时供应 AI 和预览 | WorkScreen、Reader::tiles、Frame::preview_into，每个消费者保留自己的版本 |
-| 固定的局部观察 | Lease::region，区域外更新可仅返回元数据 |
-| GPU 预览 | TextureReader::project，按需 project_readback |
-| 安静区间或变化条件 | Reader::watch、WorkScreen::wait_for、after_change |
-| 屏幕生命周期、切换及恢复 | WorkScreen::resize、Workspace::poll、Lease::reconcile |
-| 自适应节奏与实测调优 | Adaptive、Profile、WorkScreen::open_tuned |
-| 非 Rust 调用方 | 私有标准输入输出管道，serve --virtual |
-| 外部抓屏 | display-only，跳过驱动的私有帧复制 |
+| Rust 应用 | 用 `WorkScreen` 管理工作屏，用 `Reader::tiles` 读取变化区域，用 `WorkScreen::wait_for` 等待指定条件 |
+| 其他语言 | 启动 `litedisplay.exe serve --virtual`，通过标准输入输出交换 [JSON 消息](docs/api.md) |
+| AI 客户端 | 通过 [MCP 与 Skill](docs/mcp.md) 接入 Codex、Claude Code、Cursor 或 Hermes。每个连接只能采集自己创建的工作屏 |
 
-位置、工作区和 DPI 取自 Windows。SDK 在已核对的自有扩展路径上临时设置模式。Windows 可在插拔时重排显示器，应刷新坐标并重新校验。窗口位置、输入、界面预览和操作结果由上层负责。
+## 许可证
 
-## 构建与验收
-
-构建环境为 Rust 1.92 MSVC x64、VS 2022 C++ Build Tools、Windows SDK 10.0.26100.0、PowerShell 7。Cargo 可以独立构建。完整包使用 -ReuseDriver 保留已验收驱动。只有需要全新实验驱动时才运行不带参数的 build.ps1，脚本会下载 WDK、生成新 DLL 和 CAT。
-
-```powershell
-cargo build --release --locked
-cargo test --release --locked
-.\build.ps1 -ReuseDriver .\driver\package
-```
-
-target 下的 LiteDisplay-win-x64.zip 包含源码、CLI、测试程序和驱动。LiteDisplay-runtime-win-x64.zip 仅含运行时、管理脚本、示例和许可。driver.zip 为纯驱动文件。测试二进制仅限专用虚拟机。
-
-SDK、CLI 和示例采用 [MIT](LICENSE)。驱动目录采用 [MS-PL](driver/LICENSE)，包含来自 [Microsoft IddSampleDriver](https://github.com/microsoft/Windows-driver-samples/tree/main/video/IndirectDisplay/IddSampleDriver) 的代码。另见 [Cargo 依赖许可](docs/THIRD-PARTY.txt)。
+SDK、CLI 和示例采用 [MIT](LICENSE)。驱动采用 [MS-PL](driver/LICENSE)，包含 [Microsoft IddSampleDriver](https://github.com/microsoft/Windows-driver-samples/tree/main/video/IndirectDisplay/IddSampleDriver) 的代码。另见[第三方许可](docs/THIRD-PARTY.txt)。

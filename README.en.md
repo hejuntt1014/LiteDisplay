@@ -1,39 +1,45 @@
-# LiteDisplay 0.7.0
+# LiteDisplay
 
-[中文](README.md) · [API](docs/api.md) · [Driver guide](docs/driver.md) · [Monitor compatibility](docs/litecua.md) · [0.6.1.0 results](docs/release.md) · [Signing](docs/signing.md)
+[中文](README.md) · [Rust SDK and IPC](docs/api.md) · [MCP and skill](docs/mcp.md) · [LiteCUA integration](docs/automation.md) · [Driver installation](docs/driver.md)
 
-Virtual monitors and on-demand capture for Windows 10 2004+ and Windows 11 x64. The experimental 0.6.1.0 driver is for isolated labs. The catalog has no public release signature. Each lease owns a connector until its last file handle closes. Up to four concurrent monitors are supported. Monitors share the Windows desktop, clipboard and focus.
+LiteDisplay creates virtual monitors on demand and captures frames on Windows 10 2004+ and Windows 11 x64. Applications can read only the regions that changed or wait for a stable frame before saving a screenshot.
 
-## Build from source
+- **Virtual monitors** — Create up to four independent displays with their own resolutions and refresh rates. Releasing a lease or exiting the application frees the corresponding display.
+- **On-demand capture** — Read the latest frame, a crop or a thumbnail. Screenshots and previews can track changes independently.
+- **Existing monitors** — Capture outputs that support DXGI Desktop Duplication without installing a virtual display driver.
 
-Use Windows x64 with Rust MSVC, Visual Studio C++ Build Tools, Windows SDK and PowerShell 7. The synthetic MCP server uses stdio and waits for client requests. No display driver is needed for this check.
+Monitors share the Windows desktop, input focus and clipboard. The calling application handles window placement and input.
 
-```powershell
+## Quick start
+
+Install Rust for MSVC x64, Visual Studio C++ Build Tools and the Windows SDK. Run these commands in PowerShell 7 from the repository root.
+
+~~~powershell
 cargo build --release --locked
-cargo test --release --locked
-.\target\release\litedisplay.exe mcp --demo
-```
+.\target\release\litedisplay.exe demo .\target\demo.png
+~~~
 
-Run `.\build.ps1` to build the full archive with an unsigned lab driver. The source tree excludes driver binaries. The `-ReuseDriver` option requires a separately supplied package matching the frozen hashes.
+The demo uses synthetic frames. It needs no driver and never reads the desktop. It prints the changed region and saves a stable frame to `target\demo.png`. Use a new file name for each run.
 
-## Using a package
+## Create a virtual monitor
 
-From the extracted package, these checks use synthetic data or metadata only.
+The driver has no release signature. Use it only on an isolated test machine. Follow the [driver guide](docs/driver.md), then run these commands in an unlocked local desktop session.
 
-```powershell
-.\verify.ps1 -Demo
-.\litedisplay.exe status
-.\litedisplay.exe modes
-.\examples\client.ps1 -Demo -OutputPath client.png
-```
+~~~powershell
+.\target\release\litedisplay.exe modes
+.\target\release\litedisplay.exe virtual 1920x1080@60
+~~~
 
-After [lab installation](docs/driver.md), run `.\examples\subscribe.ps1 -Lab` from an unlocked local console. In the full archive, `.\agent_loop.exe --lab` exercises content-based waiting and stale observations. Windows can reposition displays on arrival and departure. Applications own window placement, input and result verification.
+The first command lists the presets. The second creates a 1080p display at 60 Hz. Press Enter to release it. Windows can rearrange the desktop as monitors connect or disconnect. Refresh [display coordinates and DPI](docs/litecua.md) before using them.
 
-For Rust, use WorkScreen with independent revision tokens for screenshots and previews. Use Reader::tiles to encode only changed regions. Lease::region subscribes to a fixed crop. TextureReader::project performs GPU crop and scale. Watch supports optional masks, thresholds and repeating-animation detection. Adaptive can limit preview traffic and explicitly switch eligible monitors between 30 and 60 Hz. Workspace offers bounded recovery. Other runtimes can launch a private stdio child using serve --virtual. Existing DXGI outputs do not require the driver.
+## Integration
 
-Build using Rust 1.92 x64 MSVC, VS 2022 C++ Build Tools, Windows SDK 10.0.26100.0 and PowerShell 7. Use `cargo build --release --locked` for the SDK and CLI or `.\build.ps1 -ReuseDriver .\driver\package` for the full and runtime archives under target. No installation occurs during the build. No certificate or private key is distributed.
+| Client | Interface |
+|---|---|
+| Rust | Manage the display with `WorkScreen`, read changes with `Reader::tiles` and wait for a condition with `WorkScreen::wait_for` |
+| Other languages | Launch `litedisplay.exe serve --virtual` and exchange [JSON messages](docs/api.md) over stdio |
+| AI clients | Connect Codex, Claude Code, Cursor or Hermes through [MCP and the skill](docs/mcp.md). Each connection can capture only the monitors it creates |
 
-The SDK and examples use [MIT](LICENSE). Driver sources use [MS-PL](driver/LICENSE) and incorporate [Microsoft IddSampleDriver](https://github.com/microsoft/Windows-driver-samples/tree/main/video/IndirectDisplay/IddSampleDriver). See [third-party licenses](docs/THIRD-PARTY.txt).
+## License
 
-
-Run Connect.cmd or .\connect.ps1 Codex -Demo to try the [MCP server and skill](docs/mcp.md).
+The SDK, CLI and examples use [MIT](LICENSE). The driver uses [MS-PL](driver/LICENSE) and includes code from [Microsoft IddSampleDriver](https://github.com/microsoft/Windows-driver-samples/tree/main/video/IndirectDisplay/IddSampleDriver). See [third-party licenses](docs/THIRD-PARTY.txt).
