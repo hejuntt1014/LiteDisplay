@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260" role="img" aria-labelledby="title desc">
+  <title id="title">Baseline, patch, unchanged</title>
+  <desc id="desc">A 320 by 180 baseline, then a 100 by 50 patch at (60, 40), then no new pixels.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2=".25">
+      <stop stop-color="#0d162d"/><stop offset="1" stop-color="#0d1929"/>
+    </linearGradient>
+    <linearGradient id="full" x2="1" y2="1">
+      <stop stop-color="#445ef2"/><stop offset="1" stop-color="#278cef"/>
+    </linearGradient>
+    <linearGradient id="patch" x2="1" y2="1">
+      <stop stop-color="#94ffe0"/><stop offset="1" stop-color="#29decf"/>
+    </linearGradient>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M0 20V0H20" fill="none" stroke="#afdaff" stroke-opacity=".44" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="260" rx="18" fill="url(#background)"/>
+  <g fill="none" stroke="#7692b9" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M365 89h70m-11-11 11 11-11 11M765 89h70m-11-11 11 11-11 11"/>
+  </g>
+  <g transform="translate(96 30) scale(.65)">
+    <rect width="320" height="180" rx="10" fill="url(#full)" stroke="#94caff" stroke-width="3"/>
+    <rect width="320" height="180" rx="10" fill="url(#grid)"/>
+  </g>
+  <g transform="translate(496 30) scale(.65)">
+    <rect width="320" height="180" rx="10" fill="url(#grid)" stroke="#54719d" stroke-width="3"/>
+    <path d="M0 40H60V0" stroke="#86ebf8" stroke-dasharray="5 5" stroke-width="2" fill="none"/>
+    <rect x="60" y="40" width="100" height="50" fill="url(#patch)" stroke="#c3fff4" stroke-width="2"/>
+    <path d="M61 53V41H73M147 41H159V53M61 77V89H73M147 89H159V77" stroke="white" fill="none" stroke-width="4"/>
+  </g>
+  <g transform="translate(896 30) scale(.65)">
+    <rect width="320" height="180" rx="10" fill="none" stroke="#637c9f" stroke-dasharray="9 8" stroke-width="3"/>
+    <path d="M137 90h46" stroke="#849bbb" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g text-anchor="middle" font-family="Inter,Arial,Helvetica,sans-serif" font-size="32" font-weight="bold" fill="#f0f6ff">
+    <text x="200" y="191">Baseline</text>
+    <text x="600" y="191">Patch</text>
+    <text x="1000" y="191">Unchanged</text>
+  </g>
+  <g text-anchor="middle" font-family="Consolas,monospace" font-size="26">
+    <text x="200" y="228" fill="#90caff">320 × 180 px</text>
+    <text x="600" y="228" fill="#67efd9">100 × 50 px</text>
+    <text x="1000" y="228" fill="#abbfdc">0 px</text>
+  </g>
+</svg>

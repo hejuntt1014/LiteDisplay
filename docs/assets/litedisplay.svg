@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title description">
+  <title id="title">LiteDisplay</title>
+  <desc id="description">Virtual displays and incremental capture for Windows. Three offset screens with a highlighted capture region.</desc>
+  <defs>
+    <linearGradient id="base" x2="1" y2=".4">
+      <stop stop-color="#090f20"/><stop offset="1" stop-color="#0c1832"/>
+    </linearGradient>
+    <radialGradient id="blue">
+      <stop stop-color="#2859e7" stop-opacity=".55"/><stop offset="1" stop-color="#2859e7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="aqua">
+      <stop stop-color="#0ee3dc" stop-opacity=".32"/><stop offset="1" stop-color="#0ee3dc" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x2=".75" y2="1">
+      <stop stop-color="#fbffff"/><stop offset=".44" stop-color="#9cefff"/><stop offset="1" stop-color="#6e8fff"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".6" y2="1">
+      <stop stop-color="#8addff" stop-opacity=".6"/><stop offset=".4" stop-color="#568bff" stop-opacity=".22"/><stop offset="1" stop-color="#2644ba" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="sky" x1=".18" x2=".87" y2="1">
+      <stop stop-color="#121c58"/><stop offset=".49" stop-color="#1557ae"/><stop offset="1" stop-color="#38f3d7"/>
+    </linearGradient>
+    <linearGradient id="ridge" x1=".55" y1=".1" x2=".68" y2=".86">
+      <stop stop-color="#a0fff4"/><stop offset=".42" stop-color="#32b4fe"/><stop offset="1" stop-color="#303fdd"/>
+    </linearGradient>
+    <linearGradient id="wave" x1=".65" x2=".45" y2=".95">
+      <stop stop-color="#5edafa"/><stop offset=".4" stop-color="#2356e8"/><stop offset="1" stop-color="#141654"/>
+    </linearGradient>
+    <linearGradient id="fold" x2=".4" y2="1">
+      <stop stop-color="#baafff"/><stop offset=".48" stop-color="#6859f5"/><stop offset="1" stop-color="#222473"/>
+    </linearGradient>
+    <linearGradient id="logo" x1="0" y1=".85" x2="1" y2=".15">
+      <stop stop-color="#6577ff"/><stop offset=".5" stop-color="#4ecaff"/><stop offset="1" stop-color="#6dffdb"/>
+    </linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M36 0H0V36" stroke="#8bc2ff" stroke-opacity=".18" fill="none"/>
+    </pattern>
+    <linearGradient id="fade"><stop offset=".38" stop-color="white" stop-opacity="0"/><stop offset=".7" stop-color="white"/></linearGradient>
+    <mask id="right"><rect width="1200" height="320" fill="url(#fade)"/></mask>
+    <clipPath id="outer"><rect width="1200" height="320" rx="20"/></clipPath>
+    <clipPath id="panel"><rect width="312" height="176" rx="13"/></clipPath>
+  </defs>
+  <g clip-path="url(#outer)">
+    <rect width="1200" height="320" fill="url(#base)"/>
+    <ellipse cx="860" cy="210" rx="460" ry="305" fill="url(#blue)"/>
+    <ellipse cx="1070" cy="15" rx="330" ry="250" fill="url(#aqua)"/>
+    <rect width="1200" height="320" fill="url(#grid)" mask="url(#right)"/>
+    <g fill="none" stroke="#98ccff" stroke-opacity=".63" stroke-width="1.6">
+      <path d="M606 72h12m-6-6v12M534 252h12m-6-6v12M1146 252h12m-6-6v12M1146 72h12m-6-6v12"/>
+    </g>
+    <!-- Interlocking display outlines -->
+    <g transform="translate(75 99)" fill="none" stroke-width="8">
+      <rect x="4" y="4" width="65" height="46" rx="10" stroke="#748dff"/>
+      <rect x="21" y="21" width="65" height="46" rx="10" stroke="url(#logo)"/>
+      <path d="M21 38v19q0 10 10 10h18" stroke="#72ffea" stroke-linecap="round"/>
+    </g>
+    <text x="185" y="160" fill="#f5f9ff" font-family="Inter,Arial,Helvetica,sans-serif" font-weight="700" font-size="79" letter-spacing="-3.7">LiteDisplay</text>
+    <text x="76" y="218" fill="#c3d7f4" font-family="Inter,Arial,Helvetica,sans-serif" font-size="29" letter-spacing="-.45">Virtual displays &amp; incremental capture</text>
+    <!-- Three display planes with a shared projection -->
+    <g transform="matrix(1 -.17 0 1 658 80)" stroke="url(#rim)">
+      <rect width="312" height="176" rx="14" fill="url(#glass)" opacity=".6"/>
+      <rect x="9" y="9" width="294" height="158" rx="8" fill="url(#grid)" stroke-opacity=".3"/>
+    </g>
+    <g transform="matrix(1 -.17 0 1 724 96)" stroke="url(#rim)">
+      <rect width="312" height="176" rx="14" fill="url(#glass)" opacity=".92" stroke-width="1.5"/>
+      <rect x="9" y="9" width="294" height="158" rx="8" fill="#264bc8" fill-opacity=".45" stroke-opacity=".42"/>
+      <path d="M18 136Q50 97 117 119" fill="none" stroke-opacity=".55"/>
+    </g>
+    <g transform="matrix(1 -.17 0 1 790 111)">
+      <rect x="-6" y="-5" width="322" height="188" rx="18" fill="#101d52" stroke="#617fec" stroke-width="2"/>
+      <g clip-path="url(#panel)">
+        <rect width="312" height="176" fill="url(#sky)"/>
+        <circle cx="225" cy="65" r="92" fill="url(#aqua)"/>
+        <path fill="url(#ridge)" d="M-10 134C70 141 115 4 203 54S289 83 336 2V200H-10Z"/>
+        <path fill="url(#wave)" d="M-10 142C82 176 110 16 217 78S316 57 341 41V196H-10Z"/>
+        <path fill="url(#fold)" d="M-20 63C55 36 83 119 149 128S241 58 340 117V197H-20Z"/>
+        <path fill="url(#wave)" d="M-10 85C50 77 81 165 166 141S249 77 330 141V203H-10Z"/>
+        <path fill="none" stroke="#cafaff" stroke-opacity=".68" stroke-width="1.4" d="M-10 134C70 141 115 4 203 54S289 83 336 2"/>
+        <g transform="translate(177 35)">
+          <rect width="100" height="61" fill="#80ffec" fill-opacity=".12" stroke="white" stroke-width="1.65" stroke-dasharray="5 4"/>
+          <path fill="none" stroke="#fff" stroke-width="3.5" d="M0 12V0H12M88 0H100V12M0 49V61H12M88 61H100V49"/>
+        </g>
+      </g>
+      <rect width="312" height="176" rx="13" fill="none" stroke="url(#rim)" stroke-width="2"/>
+    </g>
+  </g>
+</svg>
