@@ -1,10 +1,10 @@
 ![LiteDisplay · Virtual displays and incremental capture for Windows](docs/assets/litedisplay.svg)
 
 <p align="center">
-  <a href="README.md">中文</a> &nbsp;·&nbsp;
-  <a href="docs/api.md">SDK &amp; IPC</a> &nbsp;·&nbsp;
-  <a href="docs/mcp.md">MCP</a> &nbsp;·&nbsp;
-  <a href="docs/driver.md">Driver</a> &nbsp;·&nbsp;
+  <a href="README.md">中文</a> ·
+  <a href="docs/api.md">SDK &amp; IPC</a> ·
+  <a href="docs/mcp.md">MCP</a> ·
+  <a href="docs/driver.md">Driver</a> ·
   <a href="examples">Examples</a>
 </p>
 
