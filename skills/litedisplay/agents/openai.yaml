@@ -1,0 +1,4 @@
+interface:
+  display_name: "LiteDisplay"
+  short_description: "Manage Windows work screens and inspect visual changes"
+  default_prompt: "Use $litedisplay to create a temporary Windows work screen, verify its resolution and release it."

@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8"><title>LiteDisplay synthetic browser lab</title>
+<style>
+body{margin:0;background:#142233;color:#e7eefe;font:17px Segoe UI,sans-serif}
+header{position:fixed;inset:0 0 auto;height:70px;background:#132033;z-index:1;padding:22px}
+#signal{position:fixed;left:64px;top:21px;width:256px;height:42px;display:flex}
+#signal i{width:32px;height:42px}
+article{margin:18px;padding:22px;background:#263951;border-radius:10px}
+main{padding-top:115px;width:54%}
+canvas{position:fixed;right:2%;width:41%;top:150px;height:50%;background:#0b1729}
+h2{font-size:19px;margin-top:0;color:#92d4e8}
+</style>
+<header><div id="signal"></div><div style="margin-left:340px">Workspace 12 &nbsp; · &nbsp; Queue</div></header>
+<main></main><canvas width="650" height="420"></canvas>
+<script>
+const main=document.querySelector("main"),tag=document.querySelector("#signal"),ctx=document.querySelector("canvas").getContext("2d");
+for(let i=0;i<80;i++)main.insertAdjacentHTML("beforeend","<article><h2>Item "+(i+1)+"</h2>Review saved draft, confirm metadata and refresh the activity feed. &nbsp; "+(i*1337%49123)+"</article>");
+const bits=Array.from({length:8},()=>tag.appendChild(document.createElement("i")));
+let index=0;
+function tick(){
+ const n=index++&63,code=(n<<2)|1;
+ bits.forEach((b,i)=>b.style.backgroundColor=(code>>i)&1?"#d95523":"#1692e1");
+ window.scrollTo(0,Math.round((index*17)%7600));
+ ctx.fillStyle="#0b1729";ctx.fillRect(0,0,650,420);
+ for(let i=0;i<24;i++){ctx.fillStyle="hsl("+((index*3+i*13)%360)+",70%,63%)";ctx.fillRect(16+26*i,397,17,-(172+141*Math.sin((index+i*4)/13)))}
+ ctx.fillStyle="#ffffff";ctx.font="26px Segoe UI";ctx.fillText("Activity "+n,16,42);
+}
+tick();setInterval(tick,50)
+</script>

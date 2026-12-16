@@ -1,0 +1,44 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>LiteDisplay synthetic browser lab</title>
+<style>
+  body { background:#151824; color:#e2edff; margin:0; font:20px Segoe UI,sans-serif }
+  video { position:fixed; left:24px; top:40px; width:800px; height:450px }
+  p { margin:520px 24px }
+</style>
+<video muted playsinline loop></video>
+<p id="state">Encoding local pattern</p>
+<script>
+const source=document.createElement("canvas");
+source.width=800; source.height=450;
+const ctx=source.getContext("2d");
+const player=document.querySelector("video");
+const statusText=document.getElementById("state");
+const frames=[];
+let n=0;
+function draw() {
+  ctx.fillStyle="#182543";ctx.fillRect(0,0,800,450);
+  for(let i=0;i<20;i++) {
+    const a=n/9+i*.1;
+    ctx.fillStyle="hsl("+((n*3+13*i)%360)+",80%,60%)";
+    ctx.beginPath();ctx.arc(400+260*Math.sin(a),250+125*Math.cos(a*1.25),19,0,Math.PI*2);ctx.fill();
+  }
+  const key=((n++&63)<<2)|1;
+  for(let i=0;i<8;i++){
+    ctx.fillStyle=(key>>i)&1?"#d95523":"#1692e1";
+    ctx.fillRect(60+i*32,20,32,48);
+  }
+}
+draw();
+const stream=source.captureStream(25);
+const rec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8',videoBitsPerSecond:1800000});
+rec.ondataavailable=e=>frames.push(e.data);
+rec.onstop=async()=>{
+  stream.getTracks().forEach(t=>t.stop());
+  player.src=URL.createObjectURL(new Blob(frames,{type:'video/webm'}));
+  await player.play();
+  statusText.textContent="Local VP8 playback";
+};
+rec.start();
+const timer=setInterval(()=>{draw();if(n>=110){clearInterval(timer);rec.stop()}},45);
+</script>

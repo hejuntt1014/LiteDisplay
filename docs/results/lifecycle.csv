@@ -1,0 +1,6 @@
+system,operation,count,p50_ms,p95_ms,max_ms,elapsed_ms,retries,restored
+Win10,open,1000,349,545,770,443725,,True
+Win10,resize,78,196,434,536,17733,,True
+Win10,open,1000,363,562,724,455159,0,True
+Win11,resize,26,194,400,467,6571,,True
+Win11,open,52,423,615,674,26454,,True

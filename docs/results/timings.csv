@@ -1,0 +1,7 @@
+system,path,samples,verified,p50_us,p95_us,poll_us,failures
+Win10,Shared,60,60,24834,33957,1177,0
+Win10,Dxgi,60,60,31614,38592,1278,0
+Win10,Staging,60,60,50852,58236,1083,0
+Win11,Shared,60,60,14888,43960,1080,0
+Win11,Dxgi,60,60,18745,46070,1144,0
+Win11,Staging,60,60,36401,63366,1187,0

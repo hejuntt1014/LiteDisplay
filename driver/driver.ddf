@@ -1,0 +1,13 @@
+.OPTION EXPLICIT
+.Set CabinetNameTemplate=LiteDisplay.cab
+.Set DiskDirectoryTemplate=Disk*
+.Set CompressionType=MSZIP
+.Set Cabinet=on
+.Set Compress=on
+.Set MaxDiskSize=0
+.Set MaxCabinetSize=0
+.Set DestinationDir=LiteDisplay
+LiteDisplay\LiteDisplay.dll
+LiteDisplay\LiteDisplay.inf
+LiteDisplay\LiteDisplay.cat
+LiteDisplay\LiteDisplay.pdb

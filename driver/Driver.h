@@ -1,0 +1,124 @@
+#pragma once
+
+#define NOMINMAX
+#include <windows.h>
+#include <bugcodes.h>
+#include <wudfwdm.h>
+#include <wdf.h>
+#include <iddcx.h>
+
+#include <dxgi1_5.h>
+#include <d3d11_2.h>
+#include <avrt.h>
+#include <wrl.h>
+
+#include <memory>
+#include <vector>
+
+#include <atomic>
+#include <array>
+
+namespace Microsoft
+{
+    namespace WRL
+    {
+        namespace Wrappers
+        {
+            // Adds a wrapper for thread handles to the existing set of WRL handle wrapper classes
+            typedef HandleT<HandleTraits::HANDLENullTraits> Thread;
+        }
+    }
+}
+
+namespace Microsoft
+{
+    namespace IndirectDisp
+    {
+        struct DisplayMode { DWORD Width, Height, VSync; };
+
+        /// <summary>
+        /// Manages the creation and lifetime of a Direct3D render device.
+        /// </summary>
+        struct Direct3DDevice
+        {
+            Direct3DDevice(LUID AdapterLuid);
+            Direct3DDevice();
+            HRESULT Init();
+
+            LUID AdapterLuid;
+            Microsoft::WRL::ComPtr<IDXGIFactory5> DxgiFactory;
+            Microsoft::WRL::ComPtr<IDXGIAdapter1> Adapter;
+            Microsoft::WRL::ComPtr<ID3D11Device> Device;
+            Microsoft::WRL::ComPtr<ID3D11DeviceContext> DeviceContext;
+        };
+
+        /// <summary>
+        /// Manages a thread that consumes buffers from an indirect display swap-chain object.
+        /// </summary>
+        struct Mailbox; struct Snapshot;
+        class SwapChainProcessor
+        {
+        public:
+            SwapChainProcessor(IDDCX_SWAPCHAIN hSwapChain, std::shared_ptr<Direct3DDevice> Device, HANDLE NewFrameEvent, std::shared_ptr<Mailbox> frames);
+            ~SwapChainProcessor();
+
+        private:
+            static DWORD CALLBACK RunThread(LPVOID Argument);
+
+            void Run();
+            void RunCore();
+
+            std::shared_ptr<Mailbox> box;
+            std::array<std::shared_ptr<Snapshot>,3> pool{};
+            IDDCX_SWAPCHAIN m_hSwapChain;
+            std::shared_ptr<Direct3DDevice> m_Device;
+            HANDLE m_hAvailableBufferEvent;
+            Microsoft::WRL::Wrappers::Thread m_hThread;
+            Microsoft::WRL::Wrappers::Event m_hTerminateEvent;
+        };
+
+        /// <summary>
+        /// Provides a sample implementation of an indirect display driver.
+        /// </summary>
+        class IndirectDeviceContext
+        {
+        public:
+            IndirectDeviceContext(_In_ WDFDEVICE WdfDevice);
+            virtual ~IndirectDeviceContext();
+
+            void InitAdapter();
+            NTSTATUS FinishInit(UINT ConnectorIndex);
+            NTSTATUS request(WDFFILEOBJECT, ULONG, UINT64, BYTE*, size_t, size_t&, PSID, RECT, const UINT*, UINT);
+            void cleanup(WDFFILEOBJECT);
+            std::atomic<bool> ready{false};
+            SRWLOCK lock = SRWLOCK_INIT;
+            struct Slot {
+                WDFFILEOBJECT owner{};
+                IDDCX_MONITOR active{};
+                std::shared_ptr<Mailbox> box;
+                BYTE user[SECURITY_MAX_SID_SIZE]{};
+            } slots[4]{};
+
+        protected:
+            WDFDEVICE m_WdfDevice;
+            IDDCX_ADAPTER m_Adapter;
+        };
+
+        class IndirectMonitorContext
+        {
+        public:
+            IndirectMonitorContext(_In_ IDDCX_MONITOR Monitor);
+            virtual ~IndirectMonitorContext();
+
+            void AssignSwapChain(IDDCX_SWAPCHAIN SwapChain, LUID RenderAdapter, HANDLE NewFrameEvent);
+            void UnassignSwapChain();
+            std::shared_ptr<Mailbox> box;
+
+        private:
+            IDDCX_MONITOR m_Monitor;
+            std::unique_ptr<SwapChainProcessor> m_ProcessingThread;
+        } ;
+    }
+}
+
+

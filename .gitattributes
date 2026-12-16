@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Keep the exact bytes of the frozen Windows driver inputs.
+driver/LiteDisplay.inf -text
+driver/build.cmd -text

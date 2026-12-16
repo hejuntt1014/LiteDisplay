@@ -1,0 +1,15 @@
+/target/
+/driver/package/
+*.pdb
+*.pfx
+*.p12
+*.key
+*.pem
+*.cer
+*.cat
+*.cab
+*.dll
+*.exe
+*.zip
+.env
+.env.*
